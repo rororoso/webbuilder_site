@@ -1,0 +1,28 @@
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+node_modules/
+.cache/
+build/
+build-electron/
+dist/
+test-results/
+
+# GitHub contains the application only. Keep websites and local projects private.
+/examples/
+/fixtures/
+/websites/
+/sites/
+*.wwb
+*.zip
+*.rar
+*.7z
+*.exe
+*.blockmap
+*.log
+.env
+.env.*
+/IMPLEMENTATION_STATUS.md
+/implementation_plan.md
+/requirements.md
+/docs/*-verification.md
+/docs/verification.md

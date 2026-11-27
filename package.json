@@ -1,0 +1,94 @@
+{
+  "name": "winwebbuilder",
+  "productName": "WinWebBuilder",
+  "version": "1.6.0",
+  "description": "Lokaler visueller Editor für responsive Websites",
+  "author": "WinWebBuilder",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "build-electron/main.cjs",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src electron tests",
+    "test": "vitest run",
+    "build": "vite build && node scripts/build-electron.mjs",
+    "build:win": "npm run build && electron-builder --win --x64 --dir",
+    "build:setup": "npm run build && electron-builder --win nsis --x64",
+    "test:e2e": "node scripts/e2e.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
+    "test:koko": "node scripts/koko-e2e.mjs",
+    "test:text-edit": "node scripts/text-edit-e2e.mjs",
+    "test:media": "node scripts/media-usability-e2e.mjs",
+    "test:content": "node scripts/dynamic-content-e2e.mjs",
+    "test:events": "node scripts/event-data-e2e.mjs",
+    "test:timeline": "node scripts/timeline-e2e.mjs",
+    "test:gallery": "node scripts/gallery-e2e.mjs",
+    "test:fonts": "node scripts/google-fonts-e2e.mjs",
+    "test:codex": "node scripts/codex-e2e.mjs",
+    "test:gemini": "node scripts/gemini-e2e.mjs",
+    "test:antigravity": "node scripts/antigravity-check.mjs"
+  },
+  "build": {
+    "appId": "de.winwebbuilder.desktop",
+    "productName": "WinWebBuilder",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "build/**/*",
+      "build-electron/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "nsis": {
+      "artifactName": "WinWebBuilder-Setup-${version}.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerLanguages": [
+        "de_DE"
+      ],
+      "language": "1031"
+    },
+    "win": {
+      "target": "dir",
+      "icon": "resources/icon.ico",
+      "signExecutable": false,
+      "signAndEditExecutable": true
+    }
+  },
+  "dependencies": {
+    "acorn": "8.19.0",
+    "parse5": "8.1.1",
+    "postcss": "8.5.33",
+    "postcss-value-parser": "4.2.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "electron": "45.3.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "eslint": "10.15.0",
+    "html-validate": "11.21.1",
+    "pixelmatch": "8.0.0",
+    "pngjs": "7.0.0",
+    "prettier": "3.10.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}
