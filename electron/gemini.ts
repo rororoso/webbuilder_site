@@ -150,7 +150,7 @@ export class GeminiBridge {
           clientInfo: {
             name: "winwebbuilder",
             title: "WinWebBuilder",
-            version: "1.6.0",
+            version: "1.8.0",
           },
           clientCapabilities: {
             fs: { readTextFile: true, writeTextFile: true },

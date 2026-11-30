@@ -129,9 +129,12 @@ try {
   await cards().first().getByRole("button", { name: "Anderes Foto vom Computer", exact: true }).click();
   await cards().first().getByLabel("Bildbeschreibung", { exact: true }).fill("Ersetztes Konzertfoto");
   await apply();
-  await expect(frame().locator(".album").nth(1).locator("a.tile").first().locator("source")).toHaveCount(0);
-  await expect(frame().locator(".album").nth(1).locator("a.tile img").first()).not.toHaveAttribute("srcset");
-  record("Ersetzen eines bestehenden Fotos entfernt alte Picture-Varianten und aktualisiert den Lightbox-Link");
+  const replaced = frame().locator(".album").nth(1).locator("a.tile").first();
+  await expect(replaced.locator("source")).toHaveCount(2);
+  await expect(replaced.locator('source[type="image/avif"]')).toHaveAttribute("srcset", /^data:image\/avif;base64,.* 120w$/);
+  await expect(replaced.locator('source[type="image/webp"]')).toHaveAttribute("srcset", /^data:image\/webp;base64,.* 120w$/);
+  await expect(replaced.locator("img")).toHaveAttribute("srcset", /^data:image\/jpeg;base64,.* 120w$/);
+  record("Ersetzen eines bestehenden Fotos ersetzt alte Picture-Varianten durch die neuen JPG/WebP/AVIF-Dateien und aktualisiert den Lightbox-Link");
 
   await open();
   await rows().last().click();

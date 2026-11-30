@@ -1,4 +1,4 @@
-import { assetPath, attrAllowed, safeUrl, tags, walk, type Project } from "../shared/model";
+import { assetFiles, assetPath, attrAllowed, safeUrl, tags, walk, type Project } from "../shared/model";
 import { runtimeImages } from "../serialization/runtime-images";
 
 export interface RuntimeSnapshot {
@@ -72,7 +72,7 @@ export function runtimeSnapshotScript(token: string): string {
 export function prepareSnapshot(snapshot: RuntimeSnapshot, project: Project): RenderedSnapshot {
   const ids = new Set<string>();
   walk(project.root, (n) => ids.add(n.id));
-  const resources = new Map(project.assets.map((a) => [assetPath(a), `data:${a.mime};base64,${a.data}`]));
+  const resources = new Map(assetFiles(project.assets).map((a) => [assetPath(a), `data:${a.mime};base64,${a.data}`]));
   const base = "https://wwb.local/" + snapshot.path;
   const resource = (value: string, from = base) => {
     if (/^(data:|blob:|#)/.test(value)) return value;

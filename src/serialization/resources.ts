@@ -1,4 +1,4 @@
-import { assetPath, find, pageList, parentOf, type Project } from "../shared/model";
+import { assetFiles, assetPath, find, pageList, parentOf, type Project } from "../shared/model";
 import { importHtml } from "./import";
 
 export const decodeResource = (data: string) =>
@@ -14,7 +14,7 @@ export function encodeResource(text: string): string {
 
 /** Refresh editor CSS while retaining every node ID, override and page edit. */
 export async function refreshResourceStyles(project: Project): Promise<void> {
-  const resources = new Map(project.assets.map((a) => [assetPath(a), a]));
+  const resources = new Map(assetFiles(project.assets).map((a) => [assetPath(a), a]));
   for (const page of pageList(project)) {
     if (!page.source) continue;
     const result = await importHtml(

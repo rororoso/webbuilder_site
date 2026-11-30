@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { catalog, newProject } from "../components/catalog";
 import { find, walk, type WebNode, type Device, type Asset, type Project } from "../shared/model";
 import type { ImportResult } from "../serialization/import";
@@ -18,6 +18,7 @@ import { GalleryEditor } from "./GalleryEditor";
 import { galleryAt, listGalleries, type GalleryTarget } from "./gallery";
 import { layerLabel } from "./layer-label";
 import { listTimelines, timelineAt, type TimelineTarget } from "./timeline";
+import { mediaLibrary } from "./media-library";
 import { acceptsMedia, applyMedia, cropImage, type MediaAction } from "./media";
 import { ImageDialog, ImageCropDialog, imageSource, type ImageCrop } from "./ImageTools";
 import { ensureRuntimeImage, runtimeImageNode, type RuntimeImageRef } from "../serialization/runtime-images";
@@ -329,7 +330,7 @@ export default function App() {
     notice("Bildausschnitt übernommen. Die Originaldatei bleibt erhalten.");
   };
   const addAssets = (libraryOnly = false, action = assetTarget) =>
-    task("Medien laden", async () => {
+    task("Fotos laden und Varianten erstellen", async () => {
       const assets = await window.desktop.assets();
       if (assets.length) {
         if (libraryOnly) {
@@ -450,8 +451,8 @@ export default function App() {
   };
   const selectedRuntime = runtimeSelection?.anchor === s.selected && runtimeSelection?.page === (s.project.pagePath || "index.html") ? runtimeSelection : undefined;
   const selectedNode = selectedRuntime ? runtimeImageNode(s.project, selectedRuntime) : find(s.project.root, s.selected);
-  const media = s.project.assets.filter((a) => /^(image|video)\//.test(a.mime));
-  const visibleMedia = media.filter((a) => a.name.toLocaleLowerCase().includes(assetQuery.toLocaleLowerCase()));
+  const media = useMemo(() => mediaLibrary(s.project.assets), [s.project.assets]);
+  const visibleMedia = useMemo(() => mediaLibrary(s.project.assets, assetQuery), [s.project.assets, assetQuery]);
   const canReplace = !!selectedRuntime || ["image/png", "video/mp4"].some((mime) => acceptsMedia(s.project, s.selected, mime));
   const effectiveAction = assetTarget === "replace" && !canReplace ? "insert" : assetTarget;
   return (
@@ -733,7 +734,8 @@ export default function App() {
               <>
                 <div className="palette-heading">
                   <h2>Deine Medien</h2>
-                  <p>Ziehe ein Bild auf ein Bild auf deiner Seite, um es nach Bestätigung zu ersetzen. Originaldateien bleiben erhalten.</p>
+                  <p>Neue Fotos werden automatisch für schnelle Ladezeiten optimiert. Jedes Bild erscheint hier nur einmal.</p>
+                  <p>Ziehe ein Bild auf ein Bild auf deiner Seite, um es nach Bestätigung zu ersetzen.</p>
                   <button
                     className="primary wide-button"
                     disabled={!!busy}
@@ -759,7 +761,7 @@ export default function App() {
                 </label>
                 <div className="asset-list">
                   {visibleMedia
-                    .map((a) => (
+                    .map(({ asset: a }) => (
                       <button
                         className="asset-card"
                         key={a.id}
@@ -919,7 +921,7 @@ export default function App() {
           {s.filePath || "Neues Projekt"}
           {s.dirty ? " •" : ""}
         </span>
-            <span>WinWebBuilder 1.6.0</span>
+            <span>WinWebBuilder 1.8.0</span>
       </footer>
       {toast && (
         <div className="toast" role="status">

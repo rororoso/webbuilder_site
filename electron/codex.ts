@@ -256,7 +256,7 @@ export class CodexBridge {
           clientInfo: {
             name: "winwebbuilder",
             title: "WinWebBuilder",
-            version: "1.6.0",
+            version: "1.8.0",
           },
           capabilities: {
             experimentalApi: true,

@@ -9,6 +9,7 @@ import {
   type SitePage,
   pageList,
   assetPath,
+  assetFiles,
   safeSitePath,
 } from "../src/shared/model";
 import { exportFiles } from "../src/serialization/render";
@@ -180,6 +181,7 @@ export async function exportProject(
   p: Project,
 ): Promise<void> {
   validateProject(p);
+  const assets = assetFiles(p.assets);
   const used = new Set<string>();
   for (const page of pageList(p))
     walk(page.root, (n) => {
@@ -190,14 +192,15 @@ export async function exportProject(
         for (const match of value.matchAll(/asset:([\w-]+)/g))
           used.add(match[1]);
     });
-  if (p.source || p.pages) for (const a of p.assets) used.add(a.id);
+  for (const a of p.assets) if (used.has(a.id)) for (const variant of a.variants || []) used.add(variant.id);
+  if (p.source || p.pages) for (const a of assets) used.add(a.id);
   for (const id of used)
-    if (!p.assets.some((a) => a.id === id))
+    if (!assets.some((a) => a.id === id))
       throw new Error("Ein verwendetes Medium fehlt: " + id);
   const files = exportFiles(p);
   for (const name of [
     ...Object.keys(files),
-    ...p.assets.filter((a) => used.has(a.id)).map(assetPath),
+    ...assets.filter((a) => used.has(a.id)).map(assetPath),
   ])
     if (!safeSitePath(name)) throw new Error("Ungültiger Exportpfad: " + name);
   await fs.mkdir(path.join(directory, "assets"), { recursive: true });
@@ -207,7 +210,7 @@ export async function exportProject(
     await atomicWrite(destination, data);
   }
   for (const id of used) {
-    const a = p.assets.find((a) => a.id === id);
+    const a = assets.find((a) => a.id === id);
     if (!a) throw new Error("Ein verwendetes Medium fehlt: " + id);
     const destination = path.join(directory, assetPath(a));
     await fs.mkdir(path.dirname(destination), { recursive: true });

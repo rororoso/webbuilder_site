@@ -13,13 +13,20 @@ export interface WebNode {
   children: WebNode[];
   kind?: string;
 }
-export interface Asset {
+export interface AssetFile {
   id: string;
   name: string;
   mime: string;
   data: string;
   path?: string;
+  width?: number;
+  height?: number;
 }
+export interface Asset extends AssetFile {
+  variants?: AssetFile[];
+}
+/** All physical files, while the media collection keeps one entry per upload. */
+export const assetFiles = (assets: Asset[]): AssetFile[] => assets.flatMap((a) => [a, ...(a.variants || [])]);
 export interface PageSource {
   head: string;
   css: string;
@@ -271,24 +278,25 @@ const pageSchema = z.object({
   root: nodeSchema,
   source: sourceSchema.optional(),
 });
+const assetFileSchema = z.object({
+  id: z.string().regex(/^[\w-]+$/),
+  name: z.string(),
+  mime: z
+    .string()
+    .regex(
+      /^(image\/(png|jpeg|gif|webp|svg\+xml|avif|x-icon)|video\/(mp4|webm|ogg)|audio\/(mpeg|ogg|wav)|font\/(ttf|otf|woff|woff2)|text\/(css|javascript|plain)|application\/(json|pdf|octet-stream))$/,
+    ),
+  data: z.string().regex(/^[A-Za-z0-9+/=\r\n]*$/),
+  path: pathSchema.optional(),
+  width: z.number().int().positive().optional(),
+  height: z.number().int().positive().optional(),
+});
 const projectSchema = z.object({
   version: z.literal(1),
   title: z.string().max(500),
   language: z.string().regex(/^[a-zA-Z-]{2,20}$/),
   root: nodeSchema,
-  assets: z.array(
-    z.object({
-      id: z.string().regex(/^[\w-]+$/),
-      name: z.string(),
-      mime: z
-        .string()
-        .regex(
-          /^(image\/(png|jpeg|gif|webp|svg\+xml|avif|x-icon)|video\/(mp4|webm|ogg)|audio\/(mpeg|ogg|wav)|font\/(ttf|otf|woff|woff2)|text\/(css|javascript|plain)|application\/(json|pdf|octet-stream))$/,
-        ),
-      data: z.string().regex(/^[A-Za-z0-9+/=\r\n]*$/),
-      path: pathSchema.optional(),
-    }),
-  ),
+  assets: z.array(assetFileSchema.extend({ variants: z.array(assetFileSchema).max(5).optional() })),
   navbarBreakpoint: z.number().int().min(320).max(2000),
   pagePath: pathSchema.optional(),
   source: sourceSchema.optional(),
@@ -329,7 +337,10 @@ export function validateProject(input: unknown): Project {
   if (p.pages && !p.pages.some((page) => page.path === p.pagePath))
     throw new Error("Die gewählte Projektseite fehlt.");
   const resourcePaths = new Set<string>();
-  for (const a of p.assets) {
+  const assetIds = new Set<string>();
+  for (const a of assetFiles(p.assets)) {
+    if (assetIds.has(a.id)) throw new Error("Doppelte Medien-ID: " + a.id);
+    assetIds.add(a.id);
     const file = assetPath(a);
     if (resourcePaths.has(file) || paths.has(file))
       throw new Error("Doppelter Ressourcenpfad: " + file);

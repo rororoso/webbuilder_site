@@ -4,10 +4,12 @@ import {
   type Styles,
   walk,
   assetPath,
+  assetFiles,
   relativeSitePath,
   pageList,
   onPage,
 } from "../shared/model";
+import { photoCandidates, photoSrcset, responsivePhotoScript } from "./responsive-photos";
 import { runtimeImages, runtimeImageScript } from "./runtime-images";
 export const escapeHtml = (s: string) =>
   s
@@ -27,7 +29,7 @@ const voids = new Set([
 ]);
 export function assetUrl(p: Project, value: string, exported = false): string {
   return value.replace(/asset:([\w-]+)/g, (_all, id: string) => {
-    const a = p.assets.find((a) => a.id === id);
+    const a = assetFiles(p.assets).find((a) => a.id === id);
     return a
       ? exported
         ? relativeSitePath(p.pagePath || "index.html", assetPath(a))
@@ -44,6 +46,7 @@ export function htmlNode(
   editor = false,
   exported = false,
   depth = 1,
+  parentTag = "",
 ): string {
   if (n.kind === "runtime-image") return "";
   if (n.tag === "#text") return escapeHtml(n.text);
@@ -67,6 +70,19 @@ export function htmlNode(
   if (!attrs.class) delete attrs.class;
   if (runtimeImages(p).some((image) => image.attrs["data-wwb-image-anchor"] === n.id)) attrs["data-wwb-image-anchor"] = n.id;
   if (editor) Object.assign(attrs, { "data-node-id": n.id });
+  const photo = n.tag === "img" && !n.attrs.srcset
+    ? p.assets.find((a) => a.variants?.length && (n.attrs.src === "asset:" + a.id || n.attrs.src === assetPath(a))) : undefined;
+  let sources = "";
+  if (photo) {
+    const files = photoCandidates(photo);
+    const url = (a: (typeof files)[number]) => assetUrl(p, "asset:" + a.id, exported);
+    attrs.srcset = photoSrcset(files, "image/jpeg", (a) => "asset:" + a.id);
+    attrs.sizes ||= "100vw";
+    sources = ["image/avif", "image/webp"].map((mime) => {
+      const set = photoSrcset(files, mime, url);
+      return set ? '<source type="' + mime + '" srcset="' + escapeHtml(set) + '" sizes="' + escapeHtml(attrs.sizes) + '">' : "";
+    }).join("");
+  }
   const booleanAttrs = new Set([
     "controls",
     "autoplay",
@@ -94,7 +110,7 @@ export function htmlNode(
     )
     .join("");
   const open = "<" + n.tag + att + ">";
-  if (voids.has(n.tag)) return open;
+  if (voids.has(n.tag)) return sources ? (parentTag === "picture" ? sources + open : '<picture style="display:contents">' + sources + open + "</picture>") : open;
   if (["script", "style"].includes(n.tag))
     return open + n.text + "</" + n.tag + ">";
   const block =
@@ -113,7 +129,7 @@ export function htmlNode(
   const inner =
     escapeHtml(n.text) +
     n.children
-      .map((c) => htmlNode(c, p, editor, exported, depth + 1))
+      .map((c) => htmlNode(c, p, editor, exported, depth + 1, n.tag))
       .join(block ? "\n" + "  ".repeat(depth) : "");
   return (
     open +
@@ -187,7 +203,7 @@ export function exportFiles(p: Project, editorMarkers = false): Record<string, s
     const pages = pageList(p),
       files: Record<string, string> = {},
       occupied = new Set([
-        ...p.assets.map(assetPath),
+        ...assetFiles(p.assets).map(assetPath),
         ...pages.map((page) => page.path),
       ]);
     let styleFile = "custom.css",
@@ -223,7 +239,7 @@ export function exportFiles(p: Project, editorMarkers = false): Record<string, s
           '\n<script src="' +
           relativeSitePath(page.path, "wwb-navigation.js") +
           '" defer></script>';
-      const imageScript = runtimeImageScript(current);
+      const imageScript = runtimeImageScript(current) + responsivePhotoScript(current);
       if (imageScript) head += "\n<script>" + imageScript + "</script>";
       const attrs = { ...page.source?.htmlAttrs, lang: page.language };
       files[page.path] =
@@ -248,7 +264,7 @@ export function exportFiles(p: Project, editorMarkers = false): Record<string, s
   });
   const body = htmlNode(p.root, p, false, true);
   return {
-    "index.html": `<!DOCTYPE html>\n<html lang="${escapeHtml(p.language)}">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>${escapeHtml(p.title)}</title>\n  <link rel="stylesheet" href="style.css">\n${nav ? '  <script src="script.js" defer></script>\n' : ""}</head>\n${body}\n</html>\n`,
+    "index.html": `<!DOCTYPE html>\n<html lang="${escapeHtml(p.language)}">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>${escapeHtml(p.title)}</title>\n  <link rel="stylesheet" href="style.css">\n${nav ? '  <script src="script.js" defer></script>\n' : ""}${responsivePhotoScript(p) ? "<script>" + responsivePhotoScript(p) + "</script>" : ""}</head>\n${body}\n</html>\n`,
     "style.css": css(p, true),
     ...(nav ? { "script.js": runtime } : {}),
   };

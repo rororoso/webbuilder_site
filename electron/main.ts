@@ -10,9 +10,9 @@ import {
   publishPreview,
 } from "./preview";
 preparePreviewProtocol();
+import { preparePhotoUpload } from "./photo-upload";
 import { validateProject } from "../src/shared/model";
 import {
-  readAsset,
   readProject,
   saveProject,
   importFile,
@@ -220,7 +220,9 @@ app.whenReady().then(() => {
       properties: ["openFile", "multiSelections"],
     });
     if (picked.canceled) return [];
-    return Promise.all(picked.filePaths.map(readAsset));
+    const assets = [];
+    for (const file of picked.filePaths) assets.push(await preparePhotoUpload(file));
+    return assets;
   });
   handle("project:discard", async () => {
     if (!(await discard())) return false;

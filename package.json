@@ -1,7 +1,7 @@
 {
   "name": "winwebbuilder",
   "productName": "WinWebBuilder",
-  "version": "1.6.0",
+  "version": "1.8.0",
   "description": "Lokaler visueller Editor für responsive Websites",
   "author": "WinWebBuilder",
   "license": "MIT",
@@ -28,7 +28,9 @@
     "test:fonts": "node scripts/google-fonts-e2e.mjs",
     "test:codex": "node scripts/codex-e2e.mjs",
     "test:gemini": "node scripts/gemini-e2e.mjs",
-    "test:antigravity": "node scripts/antigravity-check.mjs"
+    "test:antigravity": "node scripts/antigravity-check.mjs",
+    "test:media-library": "node scripts/media-library-e2e.mjs",
+    "test:photo-upload": "node scripts/photo-upload-e2e.mjs"
   },
   "build": {
     "appId": "de.winwebbuilder.desktop",
@@ -66,6 +68,7 @@
     "postcss-value-parser": "4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "0.35.6",
     "zod": "4.6.7",
     "zustand": "5.1.0"
   },

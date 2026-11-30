@@ -4,7 +4,7 @@ await build({
   bundle: true,
   platform: "node",
   format: "cjs",
-  external: ["electron"],
+  external: ["electron", "sharp"],
   outfile: "build-electron/main.cjs",
   target: "node22",
 });

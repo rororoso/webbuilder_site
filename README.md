@@ -4,11 +4,15 @@ Lokaler visueller Website-Editor für Windows. Enthält Drag-and-Drop, Ebenenbau
 
 ## Anwendung starten
 
-Aktuelle Version 1.6.0: Mit `dist/WinWebBuilder-Setup-1.6.0.exe` installieren oder `dist/win-unpacked/WinWebBuilder.exe` direkt öffnen. Die App startet bei jedem Programmstart maximiert, auch wenn das Fenster zuvor verkleinert wurde. Beim entpackten Programm muss der gesamte Ordner `win-unpacked` zusammenbleiben; die EXE benötigt die danebenliegenden Laufzeitdateien. Eine Installation von Node.js ist zum Verwenden der Anwendung nicht nötig. Der bisherige EXE-Pfad wird bei neuen Builds direkt aktualisiert.
+Aktuelle Version 1.8.0: Mit `dist/WinWebBuilder-Setup-1.8.0.exe` installieren oder `dist/win-unpacked/WinWebBuilder.exe` direkt öffnen. Die App startet bei jedem Programmstart maximiert, auch wenn das Fenster zuvor verkleinert wurde. Beim entpackten Programm muss der gesamte Ordner `win-unpacked` zusammenbleiben; die EXE benötigt die danebenliegenden Laufzeitdateien. Eine Installation von Node.js ist zum Verwenden der Anwendung nicht nötig. Der bisherige EXE-Pfad wird bei neuen Builds direkt aktualisiert.
 
 Der deutschsprachige Setup-Assistent erlaubt die Auswahl des Installationsordners. `npm.cmd run build:setup` baut den Windows-x64-Installer; `npm.cmd run build:win` erzeugt weiterhin nur die entpackte Anwendung.
 
 Textbereiche lassen sich per Doppelklick bearbeiten, auch Plakattexte in DIVs mit Zeilenumbrüchen und formatierten Untertiteln. Im Eigenschaftenbereich unter „Text bearbeiten“ können die einzelnen Textabschnitte unabhängig geändert werden. Escape verwirft eine laufende Bearbeitung.
+
+**Medien:** Importierte Bildvarianten mit gleichem Dateistamm und Ordner erscheinen unter „Medien“ als eine Kachel pro Motiv. Größen wie `-800` und alternative Formate werden zusammengefasst; alle Dateien und bestehenden Browser-Zuordnungen bleiben beim Speichern und Export erhalten. Die Suche findet auch die Namen der ausgeblendeten Varianten. Beim Hochladen eines Fotos (JPG, PNG, WebP oder AVIF) entstehen lokal automatisch sechs Varianten: bis zu 1600 und 800 Pixel Breite, jeweils als JPG, WebP und AVIF. Kleine Fotos werden nicht vergrößert und EXIF-Ausrichtungen werden berücksichtigt. Die Dateien werden gemeinsam gespeichert und exportiert; die Website bindet sie als responsive Bilder ein. SVGs, Videos und animierte Bilder bleiben unverändert. Die Datei auf dem Computer wird nicht verändert.
+
+`npm.cmd run test:photo-upload` prüft den Upload in der gebauten EXE, alle sechs Bilddateien, Speichern/Laden, Undo/Redo und die responsive Formatauswahl im Offline-Browser.
 
 **Fotogalerie:** Bei geöffneter Koko-Website „Fotogalerie bearbeiten“ wählen oder ein Album auf der Fotoseite doppelklicken. Im neuen Editor lassen sich Eventalben anlegen, Titel/Datum/Beschreibung/Fotocredits ändern, mehrere Fotos vom Computer hinzufügen, Bilder aus der Mediensammlung verwenden und Fotos ersetzen. Alben und Bilder können per Ziehen oder Schaltflächen sortiert und mit Bestätigung entfernt werden. Die Website-Vorschau zeigt den Entwurf; erst „Änderungen übernehmen“ aktualisiert das Projekt als einen rückgängig machbaren Schritt. [Bedienung und Prüfungen](docs/gallery-editor.md), automatisierter Test: `npm.cmd run test:gallery`.
 

@@ -1,6 +1,6 @@
 import { protocol } from "electron";
 import { randomUUID } from "node:crypto";
-import { assetPath, validateProject, type Project } from "../src/shared/model";
+import { assetFiles, assetPath, validateProject, type Project } from "../src/shared/model";
 import { exportFiles } from "../src/serialization/render";
 import { runtimeSnapshotScript } from "../src/canvas/snapshot";
 import { parse, serialize } from "parse5";
@@ -65,7 +65,7 @@ export function publishPreview(input: unknown): {
   const p: Project = validateProject(input),
     token = randomUUID().replaceAll("-", ""),
     resources = new Map<string, Entry>();
-  for (const a of p.assets)
+  for (const a of assetFiles(p.assets))
     resources.set(assetPath(a), {
       data: Buffer.from(a.data, "base64"),
       mime: a.mime,
